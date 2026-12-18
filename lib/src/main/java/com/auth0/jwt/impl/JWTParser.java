@@ -4,13 +4,8 @@ import com.auth0.jwt.exceptions.JWTDecodeException;
 import com.auth0.jwt.interfaces.Header;
 import com.auth0.jwt.interfaces.JWTPartsParser;
 import com.auth0.jwt.interfaces.Payload;
-import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectReader;
-import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.databind.json.JsonMapper;
-import com.fasterxml.jackson.databind.module.SimpleModule;
-import com.fasterxml.jackson.module.afterburner.AfterburnerModule;
 
 import java.io.IOException;
 
@@ -19,7 +14,7 @@ import java.io.IOException;
  * {@link HeaderSerializer} and {@link PayloadSerializer}.
  */
 public class JWTParser implements JWTPartsParser {
-    private static final ObjectMapper DEFAULT_OBJECT_MAPPER = createDefaultObjectMapper();
+    private static final ObjectMapper DEFAULT_OBJECT_MAPPER = JWTMapperFactory.createParserMapper(true);
     private static final ObjectReader DEFAULT_PAYLOAD_READER = DEFAULT_OBJECT_MAPPER.readerFor(Payload.class);
     private static final ObjectReader DEFAULT_HEADER_READER = DEFAULT_OBJECT_MAPPER.readerFor(Header.class);
 
@@ -65,23 +60,11 @@ public class JWTParser implements JWTPartsParser {
     }
 
     static void addDeserializers(ObjectMapper mapper) {
-        SimpleModule module = new SimpleModule();
-        module.addDeserializer(Payload.class, new PayloadDeserializer());
-        module.addDeserializer(Header.class, new HeaderDeserializer());
-        mapper.registerModule(module);
+        JWTMapperFactory.addParserDeserializers(mapper);
     }
 
     static ObjectMapper getDefaultObjectMapper() {
         return DEFAULT_OBJECT_MAPPER;
-    }
-
-    private static ObjectMapper createDefaultObjectMapper() {
-        ObjectMapper mapper = JsonMapper.builder()
-                .disable(SerializationFeature.FAIL_ON_EMPTY_BEANS)
-                .serializationInclusion(JsonInclude.Include.NON_EMPTY)
-                .addModule(new AfterburnerModule()).build();
-        addDeserializers(mapper);
-        return mapper;
     }
 
     private static JWTDecodeException decodeException() {

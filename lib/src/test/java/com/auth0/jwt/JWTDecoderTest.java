@@ -364,6 +364,21 @@ public class JWTDecoderTest {
     }
 
     @Test
+    public void shouldSerializeAndDeserializeAfterCustomTypeIsCached() throws Exception {
+        String header = "{\"alg\":\"none\",\"user\":{\"name\":\"Header\",\"id\":1}}";
+        String payload = "{\"user\":{\"name\":\"Payload\",\"id\":2}}";
+        DecodedJWT originalJwt = customJWT(header, payload, "signature");
+        assertThat(originalJwt.getHeaderClaim("user").as(UserPojo.class), is(equalTo(new UserPojo("Header", 1))));
+        assertThat(originalJwt.getClaim("user").as(UserPojo.class), is(equalTo(new UserPojo("Payload", 2))));
+
+        byte[] serialized = serialize(originalJwt);
+        DecodedJWT deserializedJwt = (DecodedJWT) deserialize(serialized);
+
+        assertThat(deserializedJwt.getHeaderClaim("user").as(UserPojo.class), is(equalTo(new UserPojo("Header", 1))));
+        assertThat(deserializedJwt.getClaim("user").as(UserPojo.class), is(equalTo(new UserPojo("Payload", 2))));
+    }
+
+    @Test
     public void shouldDecodeHeaderClaims() {
         String jwt = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCIsImRhdGUiOjE2NDczNTgzMjUsInN0cmluZyI6InN0cmluZyIsImJvb2wiOnRydWUsImRvdWJsZSI6MTIzLjEyMywibGlzdCI6WzE2NDczNTgzMjVdLCJtYXAiOnsiZGF0ZSI6MTY0NzM1ODMyNSwiaW5zdGFudCI6MTY0NzM1ODMyNX0sImludCI6NDIsImxvbmciOjQyMDAwMDAwMDAsImluc3RhbnQiOjE2NDczNTgzMjV9.eyJpYXQiOjE2NDczNjA4ODF9.S2nZDM03ZDvLMeJLWOIqWZ9kmYHZUueyQiIZCCjYNL8";
 

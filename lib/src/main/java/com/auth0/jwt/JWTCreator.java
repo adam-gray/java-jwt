@@ -5,11 +5,7 @@ import com.auth0.jwt.exceptions.JWTCreationException;
 import com.auth0.jwt.exceptions.SignatureGenerationException;
 import com.auth0.jwt.impl.*;
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.MapperFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.json.JsonMapper;
-import com.fasterxml.jackson.databind.module.SimpleModule;
-import com.fasterxml.jackson.module.afterburner.AfterburnerModule;
 
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
@@ -28,23 +24,7 @@ public final class JWTCreator {
     private final Algorithm algorithm;
     private final String headerJson;
     private final String payloadJson;
-    private static final ObjectMapper mapper = createDefaultObjectMapper();
-
-    static void addSerializers(ObjectMapper mapper) {
-        SimpleModule module = new SimpleModule();
-        module.addSerializer(PayloadClaimsHolder.class, new PayloadSerializer());
-        module.addSerializer(HeaderClaimsHolder.class, new HeaderSerializer());
-        mapper.registerModule(module);
-    }
-
-    static ObjectMapper createDefaultObjectMapper() {
-        ObjectMapper mapper = JsonMapper.builder()
-                .configure(MapperFeature.SORT_PROPERTIES_ALPHABETICALLY, true)
-                .addModule(new AfterburnerModule())
-                .build();
-        addSerializers(mapper);
-        return mapper;
-    }
+    private static final ObjectMapper mapper = JWTMapperFactory.createCreatorMapper(true);
 
     private JWTCreator(Algorithm algorithm, Map<String, Object> headerClaims, Map<String, Object> payloadClaims)
             throws JWTCreationException {
